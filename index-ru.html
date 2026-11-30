@@ -16,6 +16,7 @@
   <meta property="og:image" content="https://itpich.am/icon.png">
   <link rel="stylesheet" href="style.css">
   <script src="promo.js" defer></script>
+  <script src="feedback.js" defer></script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -31,7 +32,6 @@
     "sameAs": ["https://www.instagram.com/itpich.am/", "https://www.youtube.com/@itpichAM", "https://www.linkedin.com/company/itpich/"]
   }
   </script>
-  <script>if (location.hostname.endsWith('github.io')) location.replace('https://itpich.am/' + location.pathname.split('/').pop());</script>
 </head>
 <body>
   <header class="site-header">
@@ -81,6 +81,12 @@
       <a href="https://www.linkedin.com/company/itpich/">LinkedIn · iTpich</a><br>
       <span class="muted">Наш офис работает ежедневно, 9:00–21:00</span>
     </p>
+
+    <section class="feedback" id="feedback" aria-labelledby="feedback-title" data-api="https://api.itpich.am/api/public/feedback">
+      <h2 id="feedback-title">Ваше мнение помогает нам становиться лучше</h2>
+      <p class="muted">Помогите нам сделать iTpich ещё удобнее. Расскажите о своём опыте, сообщите о проблеме или предложите новую идею.</p>
+      <noscript><p>Чтобы отправить обращение, включите JavaScript или напишите на <a href="mailto:itpichinfo@gmail.com">itpichinfo@gmail.com</a>.</p></noscript>
+    </section>
   </main>
   <footer><a href="privacy-ru.html">Политика конфиденциальности</a> · <a href="terms-ru.html">Условия услуги</a> · © 2026 iTpich</footer>
 </body>
