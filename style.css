@@ -307,6 +307,18 @@ textarea.fb-input {
 .fb-input[aria-invalid="true"] {
   border-color: #c4321f;
 }
+/* Счётчик «N / 500» под абзацем, справа; дошёл до предела — выделен. */
+.fb-counter {
+  justify-self: end;
+  margin-top: -2px;
+  color: var(--muted);
+  font-size: 0.82em;
+  font-variant-numeric: tabular-nums;
+}
+.fb-counter.full {
+  color: #c4321f;
+  font-weight: 600;
+}
 .fb-error {
   margin: 0;
   color: #c4321f;

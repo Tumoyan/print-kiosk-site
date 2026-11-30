@@ -22,33 +22,35 @@
   var LANG = (document.documentElement.lang || 'hy').slice(0, 2);
   var openedAt = Date.now();
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** Длина абзаца — как WEB_FEEDBACK_TEXT_MAX в центре (решение владельца 30.11.2026). */
+  var TEXT_MAX = 500;
 
   /** Темы — в порядке карточек; поля — как в центре (WEB_FEEDBACK_FIELDS). */
   var TOPICS = [
     { key: 'review', icon: '⭐', rated: true, fields: [
-      { key: 'liked', kind: 'text', required: false, max: 2000 },
-      { key: 'improve', kind: 'text', required: false, max: 2000 }
+      { key: 'liked', kind: 'text', required: false, max: TEXT_MAX },
+      { key: 'improve', kind: 'text', required: false, max: TEXT_MAX }
     ] },
     { key: 'print_issue', icon: '🖨️', fields: [
       { key: 'location', kind: 'line', required: true, max: 200 },
-      { key: 'problem', kind: 'text', required: true, max: 2000 },
+      { key: 'problem', kind: 'text', required: true, max: TEXT_MAX },
       { key: 'happenedAt', kind: 'line', required: false, max: 100 },
       { key: 'orderId', kind: 'line', required: false, max: 60 }
     ] },
     { key: 'idea', icon: '💡', fields: [
-      { key: 'idea', kind: 'text', required: true, max: 2000 },
-      { key: 'solves', kind: 'text', required: false, max: 2000 }
+      { key: 'idea', kind: 'text', required: true, max: TEXT_MAX },
+      { key: 'solves', kind: 'text', required: false, max: TEXT_MAX }
     ] },
     { key: 'new_service', icon: '🆕', fields: [
-      { key: 'service', kind: 'text', required: true, max: 2000 },
+      { key: 'service', kind: 'text', required: true, max: TEXT_MAX },
       { key: 'frequency', kind: 'choice', required: false, choices: ['daily', 'weekly', 'monthly', 'rarely'] }
     ] },
     { key: 'partnership', icon: '🤝', contactRequired: true, fields: [
       { key: 'organization', kind: 'line', required: true, max: 200 },
-      { key: 'proposal', kind: 'text', required: true, max: 2000 }
+      { key: 'proposal', kind: 'text', required: true, max: TEXT_MAX }
     ] },
     { key: 'other', icon: '❓', fields: [
-      { key: 'message', kind: 'text', required: true, max: 2000 }
+      { key: 'message', kind: 'text', required: true, max: TEXT_MAX }
     ] }
   ];
 
@@ -449,11 +451,26 @@
       if (texts[1]) control.placeholder = texts[1];
       control.value = state.details[field.key] || '';
       control.setAttribute('aria-describedby', id + '-error');
+      // У абзаца — счётчик «N / 500»: видно, сколько осталось и почему ввод остановился (maxlength).
+      var counter = null;
+      if (field.kind === 'text') {
+        counter = el('span', 'fb-counter');
+        counter.id = id + '-count';
+        control.setAttribute('aria-describedby', id + '-error ' + counter.id);
+      }
+      var count = function () {
+        if (!counter) return;
+        counter.textContent = control.value.length + ' / ' + field.max;
+        counter.classList.toggle('full', control.value.length >= field.max);
+      };
       control.addEventListener('input', function () {
         state.details[field.key] = control.value;
         clearError(control);
+        count();
       });
       wrap.appendChild(control);
+      if (counter) wrap.appendChild(counter);
+      count();
       wrap.appendChild(errorSlot(id));
       detailsBox.appendChild(wrap);
     });
