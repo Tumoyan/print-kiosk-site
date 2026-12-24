@@ -4,9 +4,10 @@
 // Центр принимает запросы только с itpich.am (CORS), проверяет всё заново и хранит обращение в базе; в Telegram
 // сотрудникам уходят номер, тема, оценка и текст — без имени, почты и телефона.
 //
-// Шаги: 1) тема — карточки; 2) поля темы (у отзыва — оценка 1–5); 3) контакты — необязательны, но если указан хоть
-// один, нужно согласие на обработку. Ключи тем и полей и их пределы — как в центре
-// (print-kiosk: packages/shared/src/webFeedback.ts); при изменении менять в обоих местах.
+// Шаги: 1) тема — карточки; 2) поля темы (у отзыва — оценка 1–5); 3) контакты — имя, почта, телефон и согласие на
+// обработку обязательны (решение владельца 24.12.2026: анонимных обращений нет, свяжутся по телефону). Абзац — не короче
+// 50 символов: основной обязателен, необязательный проверяется, если заполнен. Ключи тем и полей и их пределы — как в
+// центре (print-kiosk: packages/shared/src/webFeedback.ts); при изменении менять в обоих местах.
 //
 // Защита от ботов: скрытое поле `fax` (человек его не видит) и время с открытия страницы — центр отсеивает слишком
 // быстрые отправки. Ключ обращения (submissionId) создаётся один раз и не меняется при повторе после ошибки — второй
@@ -24,12 +25,14 @@
   var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   /** Длина абзаца — как WEB_FEEDBACK_TEXT_MAX в центре (решение владельца 30.11.2026). */
   var TEXT_MAX = 500;
+  /** Не короче — как WEB_FEEDBACK_TEXT_MIN в центре (решение владельца 24.12.2026). */
+  var TEXT_MIN = 50;
 
   /** Темы — в порядке карточек; поля — как в центре (WEB_FEEDBACK_FIELDS). */
   var TOPICS = [
     { key: 'review', icon: '⭐', rated: true, fields: [
       { key: 'liked', kind: 'text', required: false, max: TEXT_MAX },
-      { key: 'improve', kind: 'text', required: false, max: TEXT_MAX }
+      { key: 'improve', kind: 'text', required: true, max: TEXT_MAX }
     ] },
     { key: 'print_issue', icon: '🖨️', fields: [
       { key: 'location', kind: 'line', required: true, max: 200 },
@@ -45,7 +48,7 @@
       { key: 'service', kind: 'text', required: true, max: TEXT_MAX },
       { key: 'frequency', kind: 'choice', required: false, choices: ['daily', 'weekly', 'monthly', 'rarely'] }
     ] },
-    { key: 'partnership', icon: '🤝', contactRequired: true, fields: [
+    { key: 'partnership', icon: '🤝', fields: [
       { key: 'organization', kind: 'line', required: true, max: 200 },
       { key: 'proposal', kind: 'text', required: true, max: TEXT_MAX }
     ] },
@@ -86,15 +89,13 @@
       frequency: { daily: 'Каждый день', weekly: 'Каждую неделю', monthly: 'Раз в месяц', rarely: 'Редко' },
       optional: 'необязательно',
       contactsTitle: 'Как с вами связаться?',
-      contactsHint: 'Все поля необязательны. Оставьте контакты, если хотите получить ответ, — или отправьте анонимно.',
-      contactsRequired: 'Укажите имя и почту или телефон — без них мы не сможем ответить.',
+      processing: 'Обращения обрабатываются в течение 1–2 дней. С вами свяжутся по указанному номеру телефона.',
       name: 'Имя',
       email: 'Почта',
       phone: 'Телефон',
       phonePlaceholder: '+374 91 234 567',
       consent: 'Даю согласие на обработку моих контактных данных, чтобы iTpich ответил на это обращение. Подробнее — в ',
       consentLink: 'политике конфиденциальности',
-      anonymous: 'Обращение анонимное — ответить мы не сможем.',
       next: 'Далее',
       back: 'Назад',
       send: 'Отправить',
@@ -102,13 +103,13 @@
       errors: {
         required: 'Заполните это поле',
         tooLong: 'Слишком длинный текст',
+        tooShort: 'Слишком коротко — напишите не меньше 50 символов',
         email: 'Проверьте адрес почты',
         phone: 'Номер в международном формате: + и 8–15 цифр',
         nameInvalid: 'Только буквы, пробел, дефис и апостроф',
         nameShort: 'Слишком короткое имя',
         rating: 'Поставьте оценку',
-        contact: 'Укажите почту или телефон',
-        consent: 'Отметьте согласие, чтобы отправить контакты'
+        consent: 'Отметьте согласие, чтобы отправить'
       },
       fail: {
         network: 'Не удалось отправить — проверьте интернет и попробуйте ещё раз. Всё, что вы написали, сохранено.',
@@ -152,15 +153,13 @@
       frequency: { daily: 'Every day', weekly: 'Every week', monthly: 'Once a month', rarely: 'Rarely' },
       optional: 'optional',
       contactsTitle: 'How can we reach you?',
-      contactsHint: 'All fields are optional. Leave your contacts if you would like a reply — or send anonymously.',
-      contactsRequired: 'Please give your name and an email or phone number — otherwise we cannot reply.',
+      processing: 'Messages are processed within 1–2 days. We will contact you at the phone number you provided.',
       name: 'Name',
       email: 'Email',
       phone: 'Phone',
       phonePlaceholder: '+374 91 234 567',
       consent: 'I agree to the processing of my contact details so that iTpich can reply to this message. Details are in the ',
       consentLink: 'privacy policy',
-      anonymous: 'You are sending anonymously — we will not be able to reply.',
       next: 'Next',
       back: 'Back',
       send: 'Send',
@@ -168,13 +167,13 @@
       errors: {
         required: 'Please fill in this field',
         tooLong: 'The text is too long',
+        tooShort: 'Too short — please write at least 50 characters',
         email: 'Check the email address',
         phone: 'International format: + and 8–15 digits',
         nameInvalid: 'Letters, spaces, hyphens and apostrophes only',
         nameShort: 'The name is too short',
         rating: 'Choose a rating',
-        contact: 'Give an email or a phone number',
-        consent: 'Tick the consent box to send your contacts'
+        consent: 'Tick the consent box to send'
       },
       fail: {
         network: 'Could not send — check your internet connection and try again. Everything you wrote is saved.',
@@ -218,15 +217,13 @@
       frequency: { daily: 'Ամեն օր', weekly: 'Ամեն շաբաթ', monthly: 'Ամիսը մեկ անգամ', rarely: 'Հազվադեպ' },
       optional: 'ըստ ցանկության',
       contactsTitle: 'Ինչպե՞ս կապվել ձեզ հետ',
-      contactsHint: 'Բոլոր դաշտերը պարտադիր չեն։ Թողեք կոնտակտներ, եթե ցանկանում եք պատասխան ստանալ, կամ ուղարկեք անանուն։',
-      contactsRequired: 'Նշեք անունը և էլ. փոստը կամ հեռախոսը․ առանց դրանց մենք չենք կարողանա պատասխանել։',
+      processing: 'Դիմումները մշակվում են 1–2 օրվա ընթացքում։ Ձեզ հետ կկապվեն նշված հեռախոսահամարով։',
       name: 'Անուն',
       email: 'Էլ. փոստ',
       phone: 'Հեռախոս',
       phonePlaceholder: '+374 91 234 567',
       consent: 'Համաձայն եմ, որ իմ կոնտակտային տվյալները մշակվեն, որպեսզի iՏՊԻՉ-ը պատասխանի այս դիմումին։ Մանրամասները՝ ',
       consentLink: 'գաղտնիության քաղաքականությունում',
-      anonymous: 'Դիմումն անանուն է․ մենք չենք կարողանա պատասխանել։',
       next: 'Հաջորդը',
       back: 'Հետ',
       send: 'Ուղարկել',
@@ -234,13 +231,13 @@
       errors: {
         required: 'Լրացրեք այս դաշտը',
         tooLong: 'Տեքստը չափազանց երկար է',
+        tooShort: 'Չափազանց կարճ է․ գրեք առնվազն 50 նշան',
         email: 'Ստուգեք էլ. փոստի հասցեն',
         phone: 'Միջազգային ձևաչափով՝ + և 8–15 թվանշան',
         nameInvalid: 'Միայն տառեր, բացատ, գծիկ և ապաթարց',
         nameShort: 'Անունը չափազանց կարճ է',
         rating: 'Ընտրեք գնահատականը',
-        contact: 'Նշեք էլ. փոստը կամ հեռախոսը',
-        consent: 'Նշեք համաձայնությունը՝ կոնտակտներն ուղարկելու համար'
+        consent: 'Նշեք համաձայնությունը՝ ուղարկելու համար'
       },
       fail: {
         network: 'Չհաջողվեց ուղարկել․ ստուգեք ինտերնետը և նորից փորձեք։ Ձեր գրածը պահպանված է։',
@@ -469,12 +466,16 @@
         count();
       });
       wrap.appendChild(control);
-      if (counter) wrap.appendChild(counter);
+      // Ошибка — сразу под полем: у абзаца в одной строке со счётчиком (слева), а не под ним.
+      if (counter) {
+        var foot = el('div', 'fb-field-foot');
+        foot.appendChild(errorSlot(id));
+        foot.appendChild(counter);
+        wrap.appendChild(foot);
+      } else wrap.appendChild(errorSlot(id));
       count();
-      wrap.appendChild(errorSlot(id));
       detailsBox.appendChild(wrap);
     });
-    updateContactsHint();
   }
 
   function onRating(event) {
@@ -496,8 +497,7 @@
   var contactsTitle = el('h3', 'fb-pane-title', T.contactsTitle);
   contactsTitle.tabIndex = -1;
   panes[2].appendChild(contactsTitle);
-  var contactsHint = el('p', 'fb-hint');
-  panes[2].appendChild(contactsHint);
+  panes[2].appendChild(el('p', 'fb-hint', T.processing));
 
   var contactsGrid = el('div', 'fb-contacts');
   var contacts = {};
@@ -507,30 +507,25 @@
     { key: 'phone', label: T.phone, type: 'tel', autocomplete: 'tel', max: 30, placeholder: T.phonePlaceholder }
   ].forEach(function (spec) {
     var id = 'fb-' + spec.key;
-    var wrap = fieldWrap(id, spec.label, true);
+    var wrap = fieldWrap(id, spec.label, false);
     var input = el('input', 'fb-input');
     input.type = spec.type;
     input.id = id;
     input.name = spec.key;
     input.autocomplete = spec.autocomplete;
     input.maxLength = spec.max;
+    input.required = true;
     if (spec.placeholder) input.placeholder = spec.placeholder;
     input.setAttribute('aria-describedby', id + '-error');
-    input.addEventListener('input', function () {
-      clearError(input);
-      showError(contactsGrid, 'fb-contact-error', '');
-      updateConsent();
-    });
+    input.addEventListener('input', function () { clearError(input); });
     contacts[spec.key] = input;
     wrap.appendChild(input);
     wrap.appendChild(errorSlot(id));
     contactsGrid.appendChild(wrap);
   });
   panes[2].appendChild(contactsGrid);
-  var contactError = errorSlot('fb-contact');
-  panes[2].appendChild(contactError);
 
-  // Согласие появляется, когда введён хоть один контакт; без контактов — пометка об анонимности.
+  // Согласие на обработку контактов — в каждом обращении.
   var consentBox = el('div', 'fb-consent');
   var consentLabel = el('label', 'fb-check');
   var consent = el('input');
@@ -550,37 +545,11 @@
   consentBox.appendChild(consentLabel);
   consentBox.appendChild(errorSlot('fb-consent'));
   panes[2].appendChild(consentBox);
-  var anonymousNote = el('p', 'fb-anon', T.anonymous);
-  panes[2].appendChild(anonymousNote);
 
   var sendRow = navRow(2, null, T.send);
   var sendButton = sendRow.querySelector('.fb-primary');
   sendButton.type = 'submit';
   panes[2].appendChild(sendRow);
-
-  function hasContacts() {
-    return Boolean(contacts.fullName.value.trim() || contacts.email.value.trim() || contacts.phone.value.trim());
-  }
-
-  function updateConsent() {
-    var show = hasContacts();
-    consentBox.classList.toggle('open', show);
-    consentBox.setAttribute('aria-hidden', String(!show));
-    consent.tabIndex = show ? 0 : -1;
-    link.tabIndex = show ? 0 : -1;
-    anonymousNote.hidden = show || contactRequired();
-  }
-
-  function contactRequired() {
-    var topic = topicOf(state.topic);
-    return Boolean(topic && topic.contactRequired);
-  }
-
-  function updateContactsHint() {
-    contactsHint.textContent = contactRequired() ? T.contactsRequired : T.contactsHint;
-    contacts.fullName.parentNode.querySelector('.fb-optional').hidden = contactRequired();
-    updateConsent();
-  }
 
   // ── Навигация ───────────────────────────────────────────────────────────────
 
@@ -659,6 +628,9 @@
       } else if (value.length > field.max) {
         setError(control, T.errors.tooLong);
         first = first || control;
+      } else if (field.kind === 'text' && value && value.length < TEXT_MIN) {
+        setError(control, T.errors.tooShort);
+        first = first || control;
       }
     });
     if (first) first.focus();
@@ -670,23 +642,19 @@
     var name = contacts.fullName.value.trim().replace(/\s+/g, ' ');
     var email = contacts.email.value.trim();
     var phone = contacts.phone.value.replace(/[\s().-]/g, '');
-    if (name && name.length < 2) setError(contacts.fullName, T.errors.nameShort);
-    else if (name && !NAME_PATTERN.test(name)) setError(contacts.fullName, T.errors.nameInvalid);
-    else if (!name && contactRequired()) setError(contacts.fullName, T.errors.required);
+    if (!name) setError(contacts.fullName, T.errors.required);
+    else if (name.length < 2) setError(contacts.fullName, T.errors.nameShort);
+    else if (!NAME_PATTERN.test(name)) setError(contacts.fullName, T.errors.nameInvalid);
     if (contacts.fullName.getAttribute('aria-invalid')) first = contacts.fullName;
-    if (email && !EMAIL_PATTERN.test(email)) {
-      setError(contacts.email, T.errors.email);
+    if (!email || !EMAIL_PATTERN.test(email)) {
+      setError(contacts.email, email ? T.errors.email : T.errors.required);
       first = first || contacts.email;
     }
-    if (phone && !PHONE_PATTERN.test(phone)) {
-      setError(contacts.phone, T.errors.phone);
+    if (!phone || !PHONE_PATTERN.test(phone)) {
+      setError(contacts.phone, phone ? T.errors.phone : T.errors.required);
       first = first || contacts.phone;
     }
-    if (contactRequired() && !email && !phone) {
-      contactError.textContent = T.errors.contact;
-      first = first || contacts.email;
-    }
-    if (hasContacts() && !consent.checked) {
+    if (!consent.checked) {
       setError(consent, T.errors.consent);
       first = first || consent;
     }
@@ -712,7 +680,7 @@
       fullName: text(contacts.fullName),
       email: text(contacts.email),
       phone: text(contacts.phone),
-      consent: hasContacts() && consent.checked,
+      consent: consent.checked,
       language: TEXTS[LANG] ? LANG : 'hy',
       fax: trapInput.value,
       elapsedMs: Date.now() - openedAt

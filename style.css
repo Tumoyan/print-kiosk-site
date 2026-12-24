@@ -315,6 +315,17 @@ textarea.fb-input {
   font-size: 0.82em;
   font-variant-numeric: tabular-nums;
 }
+/* Под абзацем — одна строка: ошибка слева, счётчик справа (ошибка не уезжает под счётчик). */
+.fb-field-foot {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  margin-top: -2px;
+}
+.fb-field-foot .fb-counter {
+  margin: 0 0 0 auto;
+  white-space: nowrap;
+}
 .fb-counter.full {
   color: #c4321f;
   font-weight: 600;
@@ -412,27 +423,6 @@ textarea.fb-input {
   margin: 0 0 14px;
   color: var(--muted);
   font-size: 0.95em;
-}
-.fb-anon {
-  margin: 12px 0 0;
-  color: var(--muted);
-  font-size: 0.95em;
-}
-/* Согласие раскрывается плавно, когда введён контакт; скрытое — не в порядке Tab (visibility). */
-.fb-consent {
-  display: grid;
-  grid-template-rows: 0fr;
-  visibility: hidden;
-  opacity: 0;
-  transition: grid-template-rows 0.25s, opacity 0.25s, visibility 0.25s;
-}
-.fb-consent > * {
-  overflow: hidden;
-}
-.fb-consent.open {
-  grid-template-rows: 1fr;
-  visibility: visible;
-  opacity: 1;
 }
 .fb-check {
   display: flex;
@@ -556,7 +546,6 @@ textarea.fb-input {
   .fb-topic,
   .fb-steps li,
   .fb-input,
-  .fb-consent,
   .fb-primary,
   .fb-star-shape {
     transition: none;
