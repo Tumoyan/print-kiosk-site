@@ -62,6 +62,19 @@ footer {
   color: var(--muted);
 }
 
+/* Политика и условия: подразделы раздела о приложении, пометка прежней версии (archive/). */
+main > h3 {
+  font-size: 1.05em;
+  margin: 24px 0 6px;
+}
+.old-version {
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--brand);
+  background: var(--card);
+}
+
 /* Визитка (index*.html): шапка с логотипом, карточки услуг, шаги, цены. Цвет бренда — жёлтый из логотипа. */
 :root {
   --brand: #f2d35b;
